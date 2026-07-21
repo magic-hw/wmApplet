@@ -17,18 +17,18 @@ Phase 1
 ### Phase 2: 架构设计与评审
 - [x] 比较可选技术方案
 - [x] 输出多租户、库存与支付架构设计
-- [ ] 获得用户对设计文档的确认
-- **Status:** in_progress
+- [x] 获得用户对设计文档的确认
+- **Status:** complete
 
 ### Phase 3: 实施规划
-- [ ] 编写可执行实施计划
-- [ ] 获得用户选择执行方式
-- **Status:** pending
+- [x] 编写可执行实施计划
+- [x] 获得用户选择执行方式
+- **Status:** complete
 
 ### Phase 4: 分阶段实现
 - [ ] 搭建后端、管理端和小程序基础工程
 - [ ] 实现首期闭环并增量测试
-- **Status:** pending
+- **Status:** in_progress
 
 ### Phase 5: 验证与交付
 - [ ] 验证关键业务流程与安全边界
