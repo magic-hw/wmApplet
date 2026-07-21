@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: wmapplet-server
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
