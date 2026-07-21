@@ -1,0 +1,5 @@
+.worktrees/
+.env
+**/target/
+**/node_modules/
+**/dist/
