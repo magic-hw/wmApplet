@@ -7,7 +7,9 @@ import com.wmapplet.ordering.OrderService;
 import com.wmapplet.payment.PaymentNotification;
 import com.wmapplet.payment.PaymentWebhookService;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +28,7 @@ public class MvpController {
     private final OrderService orders = new OrderService();
     private final PaymentWebhookService payments = new PaymentWebhookService(orders);
     private final OrderRepository repository;
+    private final Map<UUID, Withdrawal> withdrawals = new ConcurrentHashMap<>();
 
     @Autowired
     public MvpController(OrderRepository repository) {
@@ -102,6 +105,30 @@ public class MvpController {
         return new DashboardView(repository.totalOrders(), repository.completedOrders(), repository.completedRevenueFen(), repository.paymentNotifications());
     }
 
+    @PostMapping("/rider/withdrawals")
+    public WithdrawalView requestWithdrawal(@RequestBody WithdrawalRequest request) {
+        if (request.amountFen() <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "amount must be positive");
+        UUID id = UUID.randomUUID();
+        var withdrawal = new Withdrawal(id, request.riderId(), request.amountFen(), "SUBMITTED");
+        withdrawals.put(id, withdrawal);
+        return withdrawal.view();
+    }
+
+    @GetMapping("/operations/withdrawals")
+    public List<WithdrawalView> withdrawals() {
+        return withdrawals.values().stream().map(Withdrawal::view).toList();
+    }
+
+    @PostMapping("/operations/withdrawals/{withdrawalId}/approve")
+    public WithdrawalView approveWithdrawal(@PathVariable UUID withdrawalId) {
+        Withdrawal withdrawal = withdrawals.get(withdrawalId);
+        if (withdrawal == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "withdrawal not found");
+        if (!"SUBMITTED".equals(withdrawal.status())) throw new ResponseStatusException(HttpStatus.CONFLICT, "withdrawal already processed");
+        var approved = withdrawal.withStatus("PAID_SIMULATED");
+        withdrawals.put(withdrawalId, approved);
+        return approved.view();
+    }
+
     private OrderRepository.PersistedOrder requireOrder(UUID orderId) {
         var order = repository.find(orderId).orElse(null);
         if (order == null) {
@@ -120,5 +147,12 @@ public class MvpController {
     public record PaymentView(UUID orderId, String status, String message) {}
     public record DashboardView(long totalOrders, long completedOrders, long completedRevenueFen,
                                 int paymentNotifications) {}
+    public record WithdrawalRequest(UUID riderId, long amountFen) {}
+    public record WithdrawalView(UUID withdrawalId, UUID riderId, long amountFen, String status) {}
+
+    private record Withdrawal(UUID withdrawalId, UUID riderId, long amountFen, String status) {
+        Withdrawal withStatus(String next) { return new Withdrawal(withdrawalId, riderId, amountFen, next); }
+        WithdrawalView view() { return new WithdrawalView(withdrawalId, riderId, amountFen, status); }
+    }
 
 }
