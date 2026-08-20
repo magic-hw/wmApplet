@@ -8,8 +8,16 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Service;
 
+@Service
 public class AuthService {
+    public AuthService() {
+        register("demo-merchant", "demo123456", Role.MERCHANT_ADMIN,
+                UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"));
+        register("demo-platform", "demo123456", Role.PLATFORM_ADMIN, null);
+        register("demo-rider", "demo123456", Role.RIDER, null);
+    }
     private final SecureRandom random = new SecureRandom();
     private final Map<String, User> users = new ConcurrentHashMap<>();
     private final Map<String, CurrentActor> sessions = new ConcurrentHashMap<>();

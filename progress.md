@@ -25,6 +25,8 @@
   - 完成支付通知幂等、开发态订单 API、模拟支付、商家接单、骑手接单/完成和运营看板。
   - 完成商家/平台 React 管理端、消费者/骑手微信小程序基础页面、Docker Compose、环境变量模板和 README。
   - 增加 PBKDF2 密码登录服务与演示账号；Maven package 已通过，npm registry 受网络策略阻断。
+  - 接入 Spring JDBC、MySQL 驱动、H2 本地运行库；新增 merchants/products/orders/payment_notifications/ledger_entries 表结构与 MySQL JDBC Repository。
+  - 接入 Bearer token 请求过滤器；订单、骑手、商家和运营接口需要登录，目录和登录接口公开。
 - Files created/modified:
   - task_plan.md
   - findings.md

@@ -19,7 +19,16 @@ mvn -f server/pom.xml test
 mvn -f server/pom.xml spring-boot:run
 ```
 
-API 默认地址为 `http://localhost:8080`，可访问 `GET /actuator/health`。
+默认本地使用 H2 内存数据库；Docker/生产使用 MySQL，并由 `schema.sql` 自动建表。MySQL Repository 会持久化订单和支付通知，H2 只用于本地快速联调。
+
+演示账号：`demo-platform`、`demo-merchant`、`demo-rider`，统一密码 `demo123456`。登录接口为 `POST /api/v1/auth/login`，返回的 token 通过 `Authorization: Bearer <token>` 访问受保护接口。
+
+```powershell
+mvn -f server/pom.xml package -DskipTests
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+API 默认地址为 `http://localhost:8080`，可访问 `GET /actuator/health`。订单在 Docker MySQL 中持久化，重启应用不会丢失。
 
 示例流程：
 

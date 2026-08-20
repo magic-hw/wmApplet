@@ -7,9 +7,8 @@ import com.wmapplet.ordering.OrderService;
 import com.wmapplet.payment.PaymentNotification;
 import com.wmapplet.payment.PaymentWebhookService;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,7 +25,12 @@ public class MvpController {
     private static final UUID DEMO_MERCHANT = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     private final OrderService orders = new OrderService();
     private final PaymentWebhookService payments = new PaymentWebhookService(orders);
-    private final Map<UUID, DemoOrder> orderStore = new ConcurrentHashMap<>();
+    private final OrderRepository repository;
+
+    @Autowired
+    public MvpController(OrderRepository repository) {
+        this.repository = repository;
+    }
 
     @GetMapping("/catalog/merchants")
     public List<MerchantView> merchants() {
@@ -51,16 +55,16 @@ public class MvpController {
         orders.create(new CreateOrderCommand(request.merchantId(), lines, request.fulfillmentType()));
         UUID orderId = orders.createDemoOrder();
         long goods = request.lines().stream().mapToLong(line -> line.unitPriceFen() * line.quantity()).sum();
-        var order = new DemoOrder(orderId, request.merchantId(), goods, request.deliveryFeeFen(), "PENDING_PAYMENT");
-        orderStore.put(orderId, order);
+        var order = new OrderRepository.PersistedOrder(orderId, request.merchantId(), goods, request.deliveryFeeFen(), "PENDING_PAYMENT");
+        repository.save(order);
         return order.view();
     }
 
     @PostMapping("/orders/{orderId}/pay")
     public PaymentView pay(@PathVariable UUID orderId) {
-        DemoOrder order = requireOrder(orderId);
+        var order = requireOrder(orderId);
         payments.handle(new PaymentNotification("simulated-" + orderId, orderId, order.totalFen()));
-        orderStore.computeIfPresent(orderId, (id, old) -> old.withStatus("PAID"));
+        if (repository.recordPayment("simulated-" + orderId, orderId, order.totalFen())) repository.updateStatus(orderId, "PAID");
         return new PaymentView(orderId, "SIMULATED_PAID", "开发环境模拟支付成功；生产环境替换微信支付适配器");
     }
 
@@ -71,38 +75,35 @@ public class MvpController {
 
     @PostMapping("/merchant/orders/{orderId}/accept")
     public OrderView accept(@PathVariable UUID orderId) {
-        DemoOrder order = requireOrder(orderId);
+        var order = requireOrder(orderId);
         if (!"PAID".equals(order.status())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "order is not paid");
         }
-        orderStore.computeIfPresent(orderId, (id, old) -> old.withStatus("DISPATCHING"));
-        return orderStore.get(orderId).view();
+        repository.updateStatus(orderId, "DISPATCHING");
+        return requireOrder(orderId).view();
     }
 
     @PostMapping("/rider/orders/{orderId}/claim")
     public OrderView claim(@PathVariable UUID orderId) {
         requireOrder(orderId);
-        orderStore.computeIfPresent(orderId, (id, old) -> old.withStatus("DELIVERING"));
-        return orderStore.get(orderId).view();
+        repository.updateStatus(orderId, "DELIVERING");
+        return requireOrder(orderId).view();
     }
 
     @PostMapping("/rider/orders/{orderId}/complete")
     public OrderView complete(@PathVariable UUID orderId) {
         requireOrder(orderId);
-        orderStore.computeIfPresent(orderId, (id, old) -> old.withStatus("COMPLETED"));
-        return orderStore.get(orderId).view();
+        repository.updateStatus(orderId, "COMPLETED");
+        return requireOrder(orderId).view();
     }
 
     @GetMapping("/operations/dashboard")
     public DashboardView dashboard() {
-        long completed = orderStore.values().stream().filter(order -> "COMPLETED".equals(order.status())).count();
-        long revenue = orderStore.values().stream().filter(order -> "COMPLETED".equals(order.status()))
-                .mapToLong(DemoOrder::totalFen).sum();
-        return new DashboardView(orderStore.size(), completed, revenue, payments.processedNotifications());
+        return new DashboardView(repository.totalOrders(), repository.completedOrders(), repository.completedRevenueFen(), repository.paymentNotifications());
     }
 
-    private DemoOrder requireOrder(UUID orderId) {
-        DemoOrder order = orderStore.get(orderId);
+    private OrderRepository.PersistedOrder requireOrder(UUID orderId) {
+        var order = repository.find(orderId).orElse(null);
         if (order == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "order not found");
         }
@@ -120,9 +121,4 @@ public class MvpController {
     public record DashboardView(long totalOrders, long completedOrders, long completedRevenueFen,
                                 int paymentNotifications) {}
 
-    private record DemoOrder(UUID orderId, UUID merchantId, long goodsFen, long deliveryFeeFen, String status) {
-        long totalFen() { return goodsFen + deliveryFeeFen; }
-        DemoOrder withStatus(String next) { return new DemoOrder(orderId, merchantId, goodsFen, deliveryFeeFen, next); }
-        OrderView view() { return new OrderView(orderId, merchantId, goodsFen, deliveryFeeFen, totalFen(), status); }
-    }
 }

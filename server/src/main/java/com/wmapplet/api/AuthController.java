@@ -13,14 +13,9 @@ import org.springframework.http.HttpStatus;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-    private final AuthService auth = new AuthService();
+    private final AuthService auth;
 
-    public AuthController() {
-        auth.register("demo-merchant", "demo123456", Role.MERCHANT_ADMIN,
-                UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"));
-        auth.register("demo-platform", "demo123456", Role.PLATFORM_ADMIN, null);
-        auth.register("demo-rider", "demo123456", Role.RIDER, null);
-    }
+    public AuthController(AuthService auth) { this.auth = auth; }
 
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
