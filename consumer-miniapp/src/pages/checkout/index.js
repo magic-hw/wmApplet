@@ -1,0 +1,2 @@
+const { createOrder, pay } = require('../../services/api');
+Page({ async pay() { const order = await createOrder({ merchantId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', fulfillmentType: 'DELIVERY', deliveryFeeFen: 500, lines: [{ skuId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', quantity: 1, unitPriceFen: 2800 }] }); const result = await pay(order.orderId); wx.showToast({ title: result.status === 'SIMULATED_PAID' ? '支付成功' : '支付处理中' }); } });

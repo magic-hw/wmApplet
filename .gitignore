@@ -3,3 +3,8 @@
 **/target/
 **/node_modules/
 **/dist/
+.idea/
+**/target/
+**/node_modules/
+**/dist/
+.env
