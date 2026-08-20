@@ -27,6 +27,7 @@
   - 增加 PBKDF2 密码登录服务与演示账号；Maven package 已通过，npm registry 受网络策略阻断。
   - 接入 Spring JDBC、MySQL 驱动、H2 本地运行库；新增 merchants/products/orders/payment_notifications/ledger_entries 表结构与 MySQL JDBC Repository。
   - 接入 Bearer token 请求过滤器；订单、骑手、商家和运营接口需要登录，目录和登录接口公开。
+  - Docker 静态校验未执行：当前环境未安装 Docker CLI；Compose 文件和 Dockerfile 已提交。
 - Files created/modified:
   - task_plan.md
   - findings.md
