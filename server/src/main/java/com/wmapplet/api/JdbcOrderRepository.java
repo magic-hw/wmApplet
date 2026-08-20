@@ -7,7 +7,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Profile("docker")
 public class JdbcOrderRepository implements OrderRepository {
     private final JdbcTemplate jdbc;
     public JdbcOrderRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }

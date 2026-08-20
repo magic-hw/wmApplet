@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Profile("!docker")
+@Profile("in-memory")
 public class InMemoryOrderRepository implements OrderRepository {
     private final Map<UUID, PersistedOrder> orders = new ConcurrentHashMap<>();
     private final Map<String, PaymentKey> payments = new ConcurrentHashMap<>();
