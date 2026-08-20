@@ -23,4 +23,11 @@ class MerchantIsolationTest {
 
         assertThat(platformActor.ownsMerchant(MERCHANT_B)).isTrue();
     }
+
+    @Test
+    void riderCannotAccessMerchantResource() {
+        var riderActor = new CurrentActor(UUID.randomUUID(), Role.RIDER, null);
+
+        assertThat(riderActor.ownsMerchant(MERCHANT_A)).isFalse();
+    }
 }
