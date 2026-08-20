@@ -26,7 +26,7 @@ Phase 1
 - **Status:** complete
 
 ### Phase 4: 分阶段实现
-- [ ] 搭建后端、管理端和小程序基础工程
+- [x] 搭建后端基础工程和商家权限边界
 - [ ] 实现首期闭环并增量测试
 - **Status:** in_progress
 

@@ -21,6 +21,7 @@
   - 用户确认支付、账本、库存与配送可靠性设计。
   - 用户确认前端、部署和 MVP 验收边界；开始编写设计规格文档。
   - 用户确认规格并要求在当前会话开始实施；已写入 TDD 实施计划。
+  - 在 `feat/mvp-platform` 隔离分支完成 Spring Boot 启动工程，并以测试驱动建立平台管理员与商家管理员的商家资源访问边界。
 - Files created/modified:
   - task_plan.md
   - findings.md
