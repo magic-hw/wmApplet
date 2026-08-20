@@ -21,6 +21,13 @@
   - 用户确认支付、账本、库存与配送可靠性设计。
   - 用户确认前端、部署和 MVP 验收边界；开始编写设计规格文档。
   - 用户确认规格并要求在当前会话开始实施；已写入 TDD 实施计划。
+  - 在 `feat/mvp-platform` 隔离分支完成 Spring Boot 启动工程，并以测试驱动建立平台管理员与商家管理员的商家资源访问边界。
+  - 完成支付通知幂等、开发态订单 API、模拟支付、商家接单、骑手接单/完成和运营看板。
+  - 完成商家/平台 React 管理端、消费者/骑手微信小程序基础页面、Docker Compose、环境变量模板和 README。
+  - 增加 PBKDF2 密码登录服务与演示账号；Maven package 已通过，npm registry 受网络策略阻断。
+  - 接入 Spring JDBC、MySQL 驱动、H2 本地运行库；新增 merchants/products/orders/payment_notifications/ledger_entries 表结构与 MySQL JDBC Repository。
+  - 接入 Bearer token 请求过滤器；订单、骑手、商家和运营接口需要登录，目录和登录接口公开。
+  - Docker 静态校验未执行：当前环境未安装 Docker CLI；Compose 文件和 Dockerfile 已提交。
 - Files created/modified:
   - task_plan.md
   - findings.md

@@ -1,0 +1,1 @@
+{"name":"wmapplet-consumer","scripts":{"dev":"echo 用微信开发者工具打开本目录","test":"node --check src/services/api.js"},"private":true}

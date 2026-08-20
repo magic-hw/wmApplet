@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS merchants (
+  id CHAR(36) PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  business_status VARCHAR(32) NOT NULL DEFAULT 'OPEN',
+  delivery_fee_fen BIGINT NOT NULL DEFAULT 0,
+  commission_rate_bps INT NOT NULL DEFAULT 500,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS products (
+  sku_id CHAR(36) PRIMARY KEY,
+  merchant_id CHAR(36) NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  unit_price_fen BIGINT NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_product_merchant FOREIGN KEY (merchant_id) REFERENCES merchants(id)
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id CHAR(36) PRIMARY KEY,
+  merchant_id CHAR(36) NOT NULL,
+  goods_amount_fen BIGINT NOT NULL,
+  delivery_fee_fen BIGINT NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_order_merchant FOREIGN KEY (merchant_id) REFERENCES merchants(id)
+);
+CREATE TABLE IF NOT EXISTS payment_notifications (
+  transaction_id VARCHAR(128) PRIMARY KEY,
+  order_id CHAR(36) NOT NULL,
+  amount_fen BIGINT NOT NULL,
+  received_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS ledger_entries (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_id CHAR(36) NOT NULL,
+  entry_type VARCHAR(40) NOT NULL,
+  amount_fen BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
